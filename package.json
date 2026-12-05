@@ -12,11 +12,12 @@
 		"build": "bun run --filter fami build",
 		"dev": "bun run --filter fami dev",
 		"test": "bun run --filter fami test",
+		"test:fuzz": "bun run --filter fami test:fuzz",
 		"typecheck": "bun run --filter fami typecheck",
 		"t": "bun run test",
 		"tc": "bun run typecheck"
 	},
 	"devDependencies": {
-		"prettier": "^3.9.5"
+		"prettier": "^3.10.1"
 	}
 }

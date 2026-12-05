@@ -7,10 +7,19 @@ import {
 } from "./fami";
 import type { CookieAttributes, CookieValue, MaybePromise } from "./types";
 
+/**
+ * The bare minimum fami needs from an Express request -- keeps the runtime free of Express imports
+ */
 export type ExpressRequestStub = { headers: { cookie?: string | string[] } };
+/**
+ * The bare minimum fami needs from an Express response
+ */
 export type ExpressResponseStub = {
 	append(name: string, value: string): unknown;
 };
+/**
+ * The bare minimum fami needs from Express' `next`
+ */
 export type NextFunctionStub = (err?: unknown) => void;
 
 /**

@@ -5,23 +5,32 @@ type NoOverlap<T, U> = {
 	[K in keyof T & keyof U]: never;
 };
 
+/**
+ * The bare minimum fami needs from a Kaito request
+ */
 export type KaitoRequestStub = { headers: Headers };
+/**
+ * The bare minimum fami needs from Kaito's response head
+ */
 export type KaitoHeadStub = { headers: Headers };
 
+/**
+ * Everything fami adds to your Kaito context
+ */
 export interface FamiContext<
 	CookieName extends string,
 	Defs extends FamiInput<CookieName>,
 > {
 	/**
-	 *  The Fami instance that is used to manage cookie definitions and serialize/parse/delete cookies
+	 * The Fami instance that is used to manage cookie definitions and serialize/parse/delete cookies
 	 */
 	readonly fami: Fami<CookieName, Defs>;
 	/**
-	 *  Lazy parsed cookies from the request header.
+	 * Lazy parsed cookies from the request header.
 	 */
 	readonly cookies: ReturnType<Fami<CookieName, Defs>["parse"]>;
 	/**
-	 *  Create a Set-Cookie header value with the given name, value, and attributes, and add it to the response header
+	 * Create a Set-Cookie header value with the given name, value, and attributes, and add it to the response header
 	 */
 	setCookie<Name extends CookieName>(
 		name: Name,
@@ -29,7 +38,7 @@ export interface FamiContext<
 		attributes?: CookieAttributes,
 	): PromiseIfSecret<Name, Defs, void>;
 	/**
-	 *  Create a Set-Cookie header value that removes the cookie from the client (set maxAge to 0 and expires to `new Date(0)`)
+	 * Create a Set-Cookie header value that removes the cookie from the client (set maxAge to 0 and expires to `new Date(0)`)
 	 */
 	deleteCookie<Name extends CookieName>(
 		name: Name,
@@ -39,6 +48,10 @@ export interface FamiContext<
 // biome-ignore lint/suspicious/noConfusingVoidType: this is a return type of a function
 type NullishReturn = null | undefined | void;
 
+/**
+ * Your existing context, as accepted by the pipe. Keys that clash with {@link FamiContext} are a type error,
+ * so fami can't silently stomp on them.
+ */
 export type FamiPipeInput<
 	C,
 	Names extends string,
@@ -49,6 +62,9 @@ export type FamiPipeInput<
 		? NoOverlap<C, FamiContext<Names, Defs>> & C
 		: never;
 
+/**
+ * Your existing context merged with {@link FamiContext}
+ */
 export type FamiPipeOutput<
 	C,
 	Names extends string,
@@ -57,6 +73,9 @@ export type FamiPipeOutput<
 	? FamiContext<Names, Defs>
 	: C & FamiContext<Names, Defs>;
 
+/**
+ * The function `fami()` hands to Kaito's `.pipe()`
+ */
 export type FamiPipeContext<
 	Names extends string,
 	Defs extends FamiInput<Names>,

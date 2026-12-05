@@ -29,6 +29,10 @@ export type FamiCookies<
 	[C in CookieName]: PromiseIfSecret<C, Defs, string | undefined>;
 };
 
+/**
+ * Definition of a single cookie: its default attributes, plus fami-only extras
+ * like `secret`, `prefix`, and `description`.
+ */
 export type CookieDefinition = Partial<{
 	/**
 	 * A description of the cookie.
@@ -38,10 +42,10 @@ export type CookieDefinition = Partial<{
 	description: string;
 
 	/**
-	 * A function that returns the expiration date of the cookie
-	 * This is useful for cookies that need to be refreshed periodically
+	 * A function that returns the expiration date of the cookie.
+	 * This is useful for cookies that need to be refreshed periodically.
 	 * If both `expires` and `maxAge` are set, `maxAge` has precedence.
-	 * Both should **NOT** be used together, but if they are they should point the same value.
+	 * Both should **NOT** be used together, but if they are they should point to the same value.
 	 *
 	 * @example
 	 * ```ts
@@ -114,7 +118,7 @@ export type PromiseIfSecret<
  *
  * // Serialize with type checking - "session" and "tracking" are autocompleted!
  * const header = cookies.serialize("session", "abc123");
- * // => "session=abc123; HttpOnly; Secure; SameSite=Strict; Expires=..."
+ * // => "session=abc123; Expires=...; Secure; HttpOnly; SameSite=Strict"
  *
  * // Parse with guaranteed shape
  * const parsed = cookies.parse(req.headers.get("Cookie"));

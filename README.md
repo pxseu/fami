@@ -30,7 +30,7 @@ Working with cookies shouldn't be complicated or scary. **fami** makes HTTP cook
 - Schema-based cookie definitions with type-safe parsing and serialization
 - Flexible cookie parsing/serialization
 - First-class integration with [**Express**](https://expressjs.com/) and [**Kaito**](https://github.com/kaito-http/kaito)
-- Safe, predictable behavior following the latest HTTP State Management draft ([RFC 6265bis](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis-21))
+- Safe, predictable behavior following the latest HTTP State Management draft ([RFC 6265bis](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis-22))
 - Strong TypeScript support with extensive JSDoc
 - Zero dependencies, tiny footprint
 - Signed cookie support with secure defaults and modern algorithms (HMAC-SHA256)
@@ -66,10 +66,10 @@ If you're already using a cookie library, you might wonder why you should switch
 It does, however, require the following modern APIs:
 
 - [`SubtleCrypto`](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto) for secure signing of cookies (if using signed cookies)
-- [`TextEncoder`](https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder) for encoding/decoding cookie binary values
+- [`TextEncoder`](https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder) for encoding cookie values and secrets before signing
 - [`Uint8Array` Base64 APIs](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array/toBase64) (`Uint8Array.prototype.toBase64` and `Uint8Array.fromBase64`) for signed cookie base64url encoding/decoding
 
-This being exactly one of the following:
+In practice, that means one of the following:
 
 - Node.js 25+
 - Bun 1.1.22+
@@ -125,7 +125,7 @@ console.log(session);
 
 const deleteSession = fami.delete("session");
 console.log(deleteSession);
-// "session=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+// "session=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; Secure; HttpOnly"
 ```
 
 ### Cookie prefixes (`__Secure-` / `__Host-`)
@@ -162,7 +162,7 @@ For secret cookies:
 
 - `fami.serialize(...)` and `fami.delete(...)` return `Promise<string>`
 - `fami.parse(...).cookieName` returns `Promise<string | undefined>`
-- adapter helpers like `ctx.setCookie(...)`, `ctx.deleteCookie(...)`, `res.setCookie(...)`, and `res.deleteCookie(...)` should be awaited before response is sent
+- adapter helpers like `ctx.setCookie(...)`, `ctx.deleteCookie(...)`, `res.setCookie(...)`, and `res.deleteCookie(...)` should be awaited before the response is sent
 
 ```ts
 import { Fami } from "fami";
@@ -297,7 +297,7 @@ Highlights:
 
 fami was inspired by the following libraries:
 
-- [cookie](https://github.com/jshttp/cookie) - The most popular cookie library, it is a well-established library with battle-tested code and a large community.
+- [cookie](https://github.com/jshttp/cookie) - The most popular cookie library; a well-established library with battle-tested code and a large community.
 - [pika](https://github.com/Phineas/pika/tree/main/impl/js) - Fully typed, 0 dependencies JS implementation of the full Pika specification.
 
 ## Development
@@ -344,6 +344,13 @@ bun t
 ```
 
 The above command is a shortcut for `bun run test` that executes the test suite and generates a coverage report via Bun's built-in coverage tool.
+
+The parser, serializer, and signing pipeline also have dependency-free randomized checks using `bun:test`. A fixed seed makes runs reproducible, with 1,000 iterations per check by default. Increase the positive integer run count for a longer local stress test (these checks do not automatically shrink failing inputs):
+
+```bash
+bun run test:fuzz
+FAMI_FUZZ_RUNS=100000 bun run test:fuzz
+```
 
 The test suite covers:
 
